@@ -86,15 +86,32 @@
      Header Scroll State & Mobile Drawer
   -------------------------------------------------------------------------- */
   const header = document.getElementById("site-header");
+  const scrollProgress = document.getElementById("scroll-progress");
   const menuToggle = document.getElementById("menu-toggle");
   const mobileDrawer = document.getElementById("mobile-drawer");
+  const prefersReducedMotion =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  let scrollTicking = false;
   const updateHeader = () => {
-    if (!header) return;
-    header.classList.toggle("is-scrolled", window.scrollY > 24);
+    const scrollY = window.scrollY;
+    if (header) header.classList.toggle("is-scrolled", scrollY > 24);
+    if (scrollProgress) {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = docHeight > 0 ? Math.min(Math.max(scrollY / docHeight, 0), 1) : 0;
+      scrollProgress.style.transform = `scaleX(${ratio})`;
+    }
+    scrollTicking = false;
+  };
+  const onScroll = () => {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      window.requestAnimationFrame(updateHeader);
+    }
   };
   updateHeader();
-  window.addEventListener("scroll", updateHeader, { passive: true });
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", updateHeader, { passive: true });
 
   function setDrawerOpen(open) {
     if (!menuToggle || !mobileDrawer) return;
@@ -149,7 +166,7 @@
   const funnelBody = document.getElementById("funnel-body");
   const funnelTabs = document.querySelectorAll(".funnel-tab");
 
-  function renderFunnel(key) {
+  function renderFunnel(key, animate) {
     if (!funnelBody || !data.metaFunnel || !data.metaFunnel[key]) return;
     const item = data.metaFunnel[key];
     const stepsHtml = item.steps
@@ -168,7 +185,7 @@
       .join("");
 
     funnelBody.innerHTML = `
-      <div class="funnel-body-grid">
+      <div class="funnel-body-grid${animate && !prefersReducedMotion ? " is-entering" : ""}">
         <div class="funnel-summary">
           <span class="mono-label">${escapeHtml(item.badge)}</span>
           <h3>${escapeHtml(item.title)}</h3>
@@ -182,17 +199,18 @@
 
   funnelTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
+      if (tab.classList.contains("is-active")) return;
       funnelTabs.forEach((t) => {
         t.classList.remove("is-active");
         t.setAttribute("aria-selected", "false");
       });
       tab.classList.add("is-active");
       tab.setAttribute("aria-selected", "true");
-      renderFunnel(tab.dataset.funnel);
+      renderFunnel(tab.dataset.funnel, true);
     });
   });
 
-  renderFunnel("leadgen");
+  renderFunnel("leadgen", false);
 
   /* --------------------------------------------------------------------------
      Google Ads Interactive Search Ad Preview
@@ -222,8 +240,10 @@
   };
 
   const serpPresets = document.querySelectorAll(".serp-preset");
+  const serpResultEl = document.querySelector(".serp-result");
   serpPresets.forEach((btn) => {
     btn.addEventListener("click", () => {
+      if (btn.classList.contains("is-active")) return;
       const preset = serpExamples[btn.dataset.serp];
       if (!preset) return;
       serpPresets.forEach((b) => b.classList.remove("is-active"));
@@ -243,6 +263,12 @@
         linksEl.innerHTML = preset.sitelinks
           .map((l) => `<span>${escapeHtml(l)}</span>`)
           .join("");
+      }
+
+      if (serpResultEl && !prefersReducedMotion) {
+        serpResultEl.classList.remove("is-entering");
+        void serpResultEl.offsetWidth;
+        serpResultEl.classList.add("is-entering");
       }
     });
   });
@@ -273,7 +299,7 @@
     `;
   }
 
-  function renderPortfolio(filter) {
+  function renderPortfolio(filter, animate) {
     if (!portfolioGrid || !Array.isArray(data.caseStudies)) return;
 
     const items = data.caseStudies.filter((item) => {
@@ -286,8 +312,8 @@
 
     portfolioGrid.innerHTML = items
       .map(
-        (item) => `
-        <article class="case-card reveal is-visible">
+        (item, idx) => `
+        <article class="case-card reveal${animate && !prefersReducedMotion ? " is-entering" : " is-visible"}" style="--stagger:${Math.min(idx, 5)};">
           <div class="case-media">
             ${mediaMarkup(item, false)}
             <span class="case-platform-badge">${escapeHtml(item.platform)}</span>
@@ -307,7 +333,7 @@
               </div>
             </div>
             <button type="button" class="case-open-btn" data-case-id="${escapeHtml(item.id)}">
-              View Campaign Slot Details
+              View Campaign Details
             </button>
           </div>
         </article>`
@@ -319,11 +345,17 @@
     });
   }
 
+  let modalCloseTimer = null;
+
   function openCaseModal(id, triggerEl) {
     if (!modal || !modalContent || !Array.isArray(data.caseStudies)) return;
     const item = data.caseStudies.find((c) => c.id === id);
     if (!item) return;
     lastFocusedEl = triggerEl || document.activeElement;
+    if (modalCloseTimer) {
+      window.clearTimeout(modalCloseTimer);
+      modalCloseTimer = null;
+    }
 
     const deliverablesHtml = (item.deliverables || [])
       .map((d) => `<li>${escapeHtml(d)}</li>`)
@@ -335,9 +367,9 @@
 
     modalContent.innerHTML = `
       <span class="mono-label">${escapeHtml(item.platform)} · ${escapeHtml(item.clientType)}</span>
-      <h2 id="modal-title" style="margin-top:8px;font-size:1.55rem;">${escapeHtml(item.title)}</h2>
+      <h2 id="modal-title" class="modal-title">${escapeHtml(item.title)}</h2>
       <div class="modal-screenshot">${mediaMarkup(item, true)}</div>
-      <p style="color:#cbd5e1;font-size:0.96rem;">${escapeHtml(item.description)}</p>
+      <p class="modal-desc">${escapeHtml(item.description)}</p>
       <div class="modal-details-grid">
         <div class="modal-box">
           <span>Campaign Objective</span>
@@ -356,7 +388,7 @@
           <p>${escapeHtml(item.performanceValue)}</p>
         </div>
       </div>
-      <h4 style="font-size:0.92rem;color:#f8fafc;">Included Scope &amp; Deliverables</h4>
+      <h4 class="modal-section-heading">Included Scope &amp; Deliverables</h4>
       <ul class="modal-deliverables">${deliverablesHtml}</ul>
       <a href="#contact" class="btn btn-primary" id="modal-cta-btn" data-preselect-service="${escapeHtml(preselect)}">
         Discuss a Similar Campaign
@@ -373,15 +405,33 @@
 
     modal.hidden = false;
     document.body.style.overflow = "hidden";
+    if (prefersReducedMotion) {
+      modal.classList.add("is-open");
+    } else {
+      window.requestAnimationFrame(() => {
+        modal.classList.add("is-open");
+      });
+    }
     if (modalClose) modalClose.focus();
   }
 
   function closeCaseModal() {
     if (!modal || modal.hidden) return;
-    modal.hidden = true;
+    modal.classList.remove("is-open");
     document.body.style.overflow = "";
-    if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
-      lastFocusedEl.focus();
+
+    const finalizeClose = () => {
+      modal.hidden = true;
+      modalCloseTimer = null;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+    };
+
+    if (prefersReducedMotion) {
+      finalizeClose();
+    } else {
+      modalCloseTimer = window.setTimeout(finalizeClose, 180);
     }
   }
 
@@ -401,17 +451,18 @@
 
   filterBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
+      if (btn.classList.contains("is-active")) return;
       filterBtns.forEach((b) => {
         b.classList.remove("is-active");
         b.setAttribute("aria-selected", "false");
       });
       btn.classList.add("is-active");
       btn.setAttribute("aria-selected", "true");
-      renderPortfolio(btn.dataset.filter);
+      renderPortfolio(btn.dataset.filter, true);
     });
   });
 
-  renderPortfolio("all");
+  renderPortfolio("all", false);
 
   /* --------------------------------------------------------------------------
      Work Experience Timeline Renderer
@@ -484,10 +535,23 @@
   });
 
   /* --------------------------------------------------------------------------
-     Scroll Reveal Observer
+     Scroll Reveal Observer (Progressive Enhancement, Subtle Stagger)
   -------------------------------------------------------------------------- */
   const revealEls = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
+  if (!prefersReducedMotion && "IntersectionObserver" in window && revealEls.length) {
+    // Assign lightweight sibling stagger capped so grids settle briskly
+    const staggerContainers = document.querySelectorAll(
+      ".services-grid, .google-services-stack, .trust-grid, .timeline, .skills-grid, .testimonials-grid, .portfolio-grid"
+    );
+    staggerContainers.forEach((container) => {
+      const items = container.querySelectorAll(":scope > .reveal");
+      items.forEach((item, index) => {
+        item.style.setProperty("--stagger", String(Math.min(index, 5)));
+      });
+    });
+
+    document.documentElement.classList.add("motion-ready");
+
     const observer = new IntersectionObserver(
       (entries, obs) => {
         entries.forEach((entry) => {
@@ -497,9 +561,13 @@
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
     );
-    revealEls.forEach((el) => observer.observe(el));
+    revealEls.forEach((el) => {
+      if (!el.classList.contains("is-visible")) {
+        observer.observe(el);
+      }
+    });
   } else {
     revealEls.forEach((el) => el.classList.add("is-visible"));
   }

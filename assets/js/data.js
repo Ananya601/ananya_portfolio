@@ -99,8 +99,8 @@ window.PORTFOLIO_DATA = {
       audience: "Geo-targeted local prospects segmented by service intent, demographics, and warm engagement.",
       strategy:
         "Dedicated campaign structure separating cold prospecting from warm retargeting, paired with localized ad messaging and a clear inquiry path.",
-      performanceLabel: "Verified Performance",
-      performanceValue: "Illustrative UI preview — add verified client metrics in data.js",
+      performanceLabel: "Preview Type",
+      performanceValue: "Illustrative campaign blueprint",
       description:
         "Clean Meta Ads Manager workspace preview illustrating how a lead generation campaign is structured across active ad sets, delivery status, and lead review.",
       screenshot: "assets/images/campaigns/meta-local-leadgen.jpg",
@@ -124,8 +124,8 @@ window.PORTFOLIO_DATA = {
       audience: "Homeowners within the target service area interested in kitchen, bath, and interior remodeling.",
       strategy:
         "Visual-first ad campaign highlighting renovation services, clear calls to action, and structured follow-up targeting for engaged users.",
-      performanceLabel: "Verified Performance",
-      performanceValue: "Illustrative UI preview — add verified client metrics in data.js",
+      performanceLabel: "Preview Type",
+      performanceValue: "Illustrative campaign blueprint",
       description:
         "Creative placement preview demonstrating coordinated Facebook and Instagram feed ads paired with structured audience targeting rings.",
       screenshot: "assets/images/campaigns/meta-home-renovation.jpg",
@@ -149,8 +149,8 @@ window.PORTFOLIO_DATA = {
       audience: "Active Google searchers looking for specific services using commercial-intent and exact/phrase keywords.",
       strategy:
         "Intent-driven Google Search campaign organized around tightly themed ad groups, relevant ad copy, and clean conversion tracking.",
-      performanceLabel: "Verified Performance",
-      performanceValue: "Illustrative UI preview — add verified client metrics in data.js",
+      performanceLabel: "Preview Type",
+      performanceValue: "Illustrative campaign blueprint",
       description:
         "Google Ads dashboard preview highlighting keyword groups, match types, active ad status, and live Search Ad preview layout with redacted numeric slots.",
       screenshot: "assets/images/campaigns/google-search-local.jpg",
@@ -174,8 +174,8 @@ window.PORTFOLIO_DATA = {
       audience: "High-intent search traffic monitored from ad impression through landing page visit and inquiry action.",
       strategy:
         "Structured tracking workflow connecting search tags, UTM auto-tagging, and event verification so optimization relies on real inquiries.",
-      performanceLabel: "Verified Performance",
-      performanceValue: "Illustrative UI preview — add verified client metrics in data.js",
+      performanceLabel: "Preview Type",
+      performanceValue: "Illustrative campaign blueprint",
       description:
         "Visual preview of a conversion funnel and tag setup structure covering Google Ads tags, attribution flow, and event health checks.",
       screenshot: "assets/images/campaigns/google-business-growth.jpg",
@@ -199,8 +199,8 @@ window.PORTFOLIO_DATA = {
       audience: "Website visitors, social engagers, video viewers, and catalog browsers organized into custom audience windows.",
       strategy:
         "Custom audience retargeting campaign designed to reconnect with warm browsers and guide them back to key product or inquiry pages.",
-      performanceLabel: "Verified Performance",
-      performanceValue: "Illustrative UI preview — add verified client metrics in data.js",
+      performanceLabel: "Preview Type",
+      performanceValue: "Illustrative campaign blueprint",
       description:
         "Full retargeting architecture preview showing how awareness and engagement triggers flow into Instagram Stories and custom audience ads.",
       screenshot: "assets/images/campaigns/meta-retargeting-ecom.jpg",
@@ -224,8 +224,8 @@ window.PORTFOLIO_DATA = {
       audience: "Mobile and desktop prospects clicking from paid social or search ads onto a conversion-focused landing page.",
       strategy:
         "Combining audience-targeted paid ads with a clean, responsive WordPress landing page built for fast mobile browsing and reliable conversion tracking.",
-      performanceLabel: "Verified Performance",
-      performanceValue: "Illustrative UI preview — add verified client metrics in data.js",
+      performanceLabel: "Preview Type",
+      performanceValue: "Illustrative campaign blueprint",
       description:
         "Showcase visual illustrating how targeted paid social creative connects directly to a responsive WordPress lead capture page across desktop and mobile.",
       screenshot: "assets/images/campaigns/full-funnel-landing.jpg",
